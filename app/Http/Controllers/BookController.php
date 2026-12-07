@@ -21,15 +21,23 @@ class BookController extends Controller
         // BUG: lupa ->withQueryString() sehingga pagination mereset sorting
         $books = Book::orderBy($sort, $direction)->paginate($batas);
 
-        return view('book.index', compact('books', 'sort', 'direction'));
+        // BUG Struktur Data (count & sum):
+        // $totalBuku hanya menghitung data di halaman aktif ($books->count()), bukan total seluruh tabel (Book::count())
+        // $totalHarga salah fungsi agregasi (count('harga') bukan sum('harga'))
+        $totalBuku = $books->count();
+        $totalHarga = Book::count('harga');
+
+        return view('book.index', compact('books', 'sort', 'direction', 'totalBuku', 'totalHarga'));
     }
 
     public function create()
     {
-        return view('book.create');
+        // BUG Folder View: folder 'books' tidak ada, seharusnya 'book.create'
+        return view('books.create');
     }
 
-    public function store(Request $request)
+    // BUG Typo nama function: 'stroe' seharusnya 'store'
+    public function stroe(Request $request)
     {
         $request->validate([
             'judul'      => 'required|string',

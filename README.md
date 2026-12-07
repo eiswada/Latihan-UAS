@@ -1,58 +1,64 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Soal Praktik: Bug Fixing & Deployment Laravel (Perpustakaan)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Repository ini berisi aplikasi manajemen data buku (`BukuLaravel`) yang memiliki beberapa bug pada logika, struktur data, routing, autentikasi, tampilan, dan konfigurasi deployment.
 
-## About Laravel
+Tugas Anda adalah melakukan **clone**, mencari serta memperbaiki seluruh bug yang ada, memastikan seluruh fitur berjalan normal, lalu melakukan **deployment**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Notes untuk yang Mengerjakan
+> **Pelajari basic-nya terlebih dahulu!**
+> Pastikan Anda memahami dasar-dasar Laravel sebelum mulai memperbaiki error:
+> - **Struktur Folder & Namespace**: Letak `Controller`, `Model`, `Middleware`, `View` (`resources/views`), `Routes` (`routes/web.php`), dan `Config` (`bootstrap/app.php`, `config/`).
+> - **Routing & Alias**: Cara penulisan route, nama route (`->name(...)`), pemanggilan method controller, dan pendaftaran alias middleware.
+> - **Eloquent & Struktur Data**: Query builder dasar (`orderBy`, `paginate`, `count`, `sum`, `withQueryString`).
+> - **Autentikasi & Middleware**: Alur login/register Fortify, verifikasi email (`MustVerifyEmail`), role user (`admin` vs `user`), dan event/notifikasi login.
+> - **Blade & Layout**: Pemanggilan `@extends`, `@section`, komponen Bootstrap (navbar, table, card), `asset()`, dan form upload (`enctype="multipart/form-data"`).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 1. Setup Awal Project
+1. Clone repository ini ke komputer lokal Anda.
+2. Jalankan `composer install`.
+3. Duplikat `.env.example` menjadi `.env`, sesuaikan konfigurasi database, lalu jalankan `php artisan key:generate`.
+4. Jalankan migrasi database (`php artisan migrate`).
+5. Hubungkan storage publik dengan `php artisan storage:link`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 2. Daftar Tugas & Bug yang Harus Diperbaiki
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### A. Struktur Data, `count()` & `sum()`
+- Pada halaman **Data Buku**, perbaiki ringkasan statistik data buku (total jumlah seluruh buku menggunakan `count()` dan total keseluruhan harga buku menggunakan `sum()`).
+- Pastikan perhitungan menghitung **seluruh data** di tabel buku, bukan hanya data pada halaman pagination yang sedang aktif atau salah fungsi agregasi.
 
-## Agentic Development
+### B. Sorting Data Buku (`ASC` & `DESC`)
+- Perbaiki fitur pengurutan (`ASC` dan `DESC`) pada tabel **Data Buku** untuk kolom `ID`, `Judul Buku`, `Harga`, dan `Tgl. Terbit`.
+- Pastikan arah sorting bisa di-toggle bolak-balik (`ASC` ↔ `DESC`), nama kolom sesuai dengan struktur tabel database, dan urutan sorting tetap bertahan saat berpindah halaman pagination.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### C. Routing, Alias Middleware, Lokasi Folder & Typo Nama Function
+- **Routing & Alias**: Periksa pendaftaran middleware alias di `bootstrap/app.php` dan pemanggilannya di `routes/web.php` agar route khusus admin berjalan tanpa error alias tidak ditemukan.
+- **Lokasi Folder & Nama File View**: Beberapa file view di `resources/views/book/` namanya berubah/diacak atau dipanggil dengan nama folder yang keliru di `BookController`. Cek posisi folder dan nama file yang benar lalu sinkronkan kembali.
+- **Typo Nama Function & Route**: Periksa penamaan method di Controller, pemanggilannya di `routes/web.php`, serta pemanggilan `route(...)` di navbar agar tidak muncul error `Method does not exist` atau `Route not defined`.
 
-```bash
-composer require laravel/boost --dev
+### D. Autentikasi Login, Register (User & Admin), Verifikasi Email & Notifikasi Login
+- **Register Akun User & Admin**: Form register menyediakan pilihan level (`user` / `admin`), namun akun yang mendaftar sebagai `admin` masih tersimpan sebagai `user`. Perbaiki proses penyimpanan role saat registrasi.
+- **Hak Akses Admin**: Akun dengan level `admin` masih ditolak saat mengakses menu manajemen user. Perbaiki logika pengecekan level pada middleware admin.
+- **Autentikasi / Verifikasi Email**: Atur fitur verifikasi email saat login/register (aktifkan dengan membuat/melengkapi view dan konfigurasi mail yang benar, **atau** nonaktifkan verifikasi email secara konsisten di model, config, dan route).
+- **Notifikasi Login**: Perbaiki fitur notifikasi saat `user` dan `admin` berhasil login (flash message / mail / database notification) agar tidak error ketika proses login dijalankan.
 
-php artisan boost:install
-```
+### E. Fitur Upload & Tampil Gambar (Cover Buku)
+- Perbaiki form tambah dan edit buku agar file gambar cover buku bisa terkirim dan tersimpan ke storage dengan benar.
+- Perbaiki path pemanggilan gambar di tabel **Data Buku** agar cover buku yang sudah diupload dapat tampil.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### F. Layout Navbar, Tabel & Section
+- **Navbar**: Perbaiki struktur navbar agar menu tampil rapi dan tombol toggle responsive berfungsi di layar kecil.
+- **Tabel**: Samakan jumlah dan urutan kolom antara `<thead>` dan `<tbody>` pada tabel **Data Buku** agar tidak bergeser.
+- **Section Pagination**: Rapikan posisi informasi jumlah data dan tombol pagination agar berada di dalam layout card dengan rapi.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 3. Tugas Deployment
+1. Pastikan seluruh pemanggilan CSS/JS tidak di-hardcode ke `http://localhost:8000`, gunakan helper `asset()` Laravel.
+2. Sesuaikan konfigurasi `.env` untuk environment server (`APP_ENV`, `APP_DEBUG`, `APP_URL`, database, dan mailer).
+3. Lakukan deploy dan uji ulang semua fitur di atas (Register User/Admin, Login + Notifikasi, CRUD Buku + Upload Cover, Search, Sorting `ASC`/`DESC`, Statistik `count`/`sum`, dan Manajemen User).

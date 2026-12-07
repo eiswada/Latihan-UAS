@@ -22,6 +22,20 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
+
+            {{-- Ringkasan Statistik (Count & Sum) --}}
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="alert alert-light border mb-0">
+                        <strong>Total Buku:</strong> {{ $totalBuku }} buku
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="alert alert-light border mb-0">
+                        <strong>Total Nilai Harga Buku:</strong> Rp {{ number_format($totalHarga, 0, ',', '.') }}
+                    </div>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table class="table table-striped table-hover align-middle border">
                     <thead class="table-primary">

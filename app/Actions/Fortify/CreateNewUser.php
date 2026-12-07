@@ -39,8 +39,7 @@ class CreateNewUser implements CreatesNewUsers
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
-            // BUG: level hardcoded ke 'user' padahal form sudah kirim level
-            'level' => 'user',
+            'level' => $input['level'],
         ]);
     }
 }

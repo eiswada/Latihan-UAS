@@ -16,7 +16,7 @@ class Admin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!Auth::check() || Auth::user()->level !== 'Admin') {
+        if (!Auth::check() || Auth::user()->level !== 'admin') {
             return redirect()->back();
         }
 

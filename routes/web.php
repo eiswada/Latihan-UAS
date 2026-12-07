@@ -15,13 +15,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/book', [BookController::class, 'index'])->name('book.index');
     Route::get('/book/create', [BookController::class, 'create'])->name('book.create');
     Route::post('/book', [BookController::class, 'store'])->name('book.store');
-    Route::get('/book/search', [BookController::class, 'search'])->name('book.search');
+    // BUG Typo nama function di route: 'serach' seharusnya 'search'
+    Route::get('/book/search', [BookController::class, 'serach'])->name('book.search');
     Route::get('/book/edit/{id}', [BookController::class, 'edit'])->name('book.edit');
     Route::post('/book/update/{id}', [BookController::class, 'update'])->name('book.update');
     Route::post('/book/delete/{id}', [BookController::class, 'destroy'])->name('book.destroy');
 
     // Route khusus level admin (CRUD User)
-    Route::middleware(['admin'])->group(function () {
+    // BUG Alias Middleware: alias di bootstrap/app.php adalah 'admin', bukan 'is_admin'
+    Route::middleware(['is_admin'])->group(function () {
         Route::resource('user', UserController::class);
     });
 });
